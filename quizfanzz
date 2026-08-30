@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizora - Kuis Interaktif Bahasa Indonesia SMK</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <main class="max-w-4xl w-full mx-auto p-4 sm:p-6 my-auto">
+
+        <div id="view-home" class="bg-slate-800 border border-slate-700 p-8 rounded-3xl shadow-2xl text-center space-y-6">
+            <div class="inline-block bg-indigo-600/20 text-indigo-400 font-semibold px-4 py-1.5 rounded-full text-sm border border-indigo-500/30">
+                ✨ Bahasa Indonesia SMK Kelas 10
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Gabung ke Kuis</h1>
+            <p class="text-slate-400 text-sm sm:text-base">Pilih karakter favoritmu dan masukkan nama panggilanmu!</p>
+
+            <div class="space-y-3">
+                <label class="block text-sm font-medium text-slate-300">Pilih Avatar Karakter:</label>
+                <div class="flex justify-center gap-4" id="avatar-picker">
+                    <button type="button" onclick="selectAvatar('🦊')" class="avatar-btn text-3xl p-3 bg-slate-700/50 border-2 border-indigo-500 rounded-2xl transition hover:scale-110">🦊</button>
+                    <button type="button" onclick="selectAvatar('🤖')" class="avatar-btn text-3xl p-3 bg-slate-700/50 border-2 border-transparent rounded-2xl transition hover:scale-110">🤖</button>
+                    <button type="button" onclick="selectAvatar('🐱')" class="avatar-btn text-3xl p-3 bg-slate-700/50 border-2 border-transparent rounded-2xl transition hover:scale-110">🐱</button>
+                    <button type="button" onclick="selectAvatar('🚀')" class="avatar-btn text-3xl p-3 bg-slate-700/50 border-2 border-transparent rounded-2xl transition hover:scale-110">🚀</button>
+                </div>
+            </div>
+
+            <div class="max-w-xs mx-auto space-y-3">
+                <input type="text" id="student-name" placeholder="Nama Lengkap / Panggilan" class="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-xl focus:outline-none focus:border-indigo-500 text-center font-medium">
+                <button onclick="joinQuiz()" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition">
+                    Mulai Masuk Lobby 🚀
+                </button>
+            </div>
+
+            <div class="pt-4 border-t border-slate-700 flex justify-between items-center text-xs text-slate-400">
+                <span>Versi 1.0.0 Modern</span>
+                <button onclick="openAdminModal()" class="text-indigo-400 hover:underline font-semibold">Login Admin 🔐</button>
+            </div>
+        </div>
+
+        <div id="view-lobby" class="hidden bg-slate-800 border border-slate-700 p-8 rounded-3xl shadow-2xl text-center space-y-6">
+            <div class="animate-pulse inline-block bg-amber-500/20 text-amber-400 font-semibold px-4 py-1.5 rounded-full text-sm border border-amber-500/30">
+                ⏳ Menunggu Guru Memulai Kuis...
+            </div>
+            <h2 class="text-2xl font-bold">Halo, <span id="lobby-name-display" class="text-indigo-400"></span>!</h2>
+            <p class="text-slate-400 text-sm">Perangkatmu telah terdaftar di sistem. Perangkat lain yang bergabung akan muncul di dashboard admin.</p>
+            
+            <div class="bg-slate-900/60 p-4 rounded-2xl border border-slate-700 max-w-sm mx-auto">
+                <p class="text-xs text-slate-400 mb-2 uppercase tracking-wider font-semibold">Status Koneksi</p>
+                <div class="flex items-center justify-center gap-2 text-emerald-400 font-medium text-sm">
+                    <span class="h-3 w-3 rounded-full bg-emerald-500 animate-ping"></span> Terhubung ke Server Kuis
+                </div>
+            </div>
+        </div>
+
+        <div id="view-quiz" class="hidden bg-slate-800 border border-slate-700 p-6 sm:p-8 rounded-3xl shadow-2xl space-y-6">
+            <div class="flex justify-between items-center text-sm font-semibold text-slate-400">
+                <span id="quiz-progress">Pertanyaan 1 dari 5</span>
+                <span id="quiz-timer" class="bg-indigo-600/20 text-indigo-400 px-3 py-1 rounded-full border border-indigo-500/30">Waktu: 30s</span>
+            </div>
+
+            <h3 id="question-text" class="text-xl sm:text-2xl font-bold text-slate-100 leading-snug"></h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="options-container">
+                </div>
+
+            <div id="feedback-box" class="hidden p-4 rounded-2xl text-center font-bold text-lg animate-fade-in"></div>
+        </div>
+
+        <div id="view-result" class="hidden bg-slate-800 border border-slate-700 p-8 rounded-3xl shadow-2xl text-center space-y-6">
+            <h2 class="text-3xl font-extrabold">Kuis Selesai! 🎉</h2>
+            <p class="text-slate-400">Terima kasih telah berpartisipasi.</p>
+            <div class="bg-slate-900/80 p-6 rounded-2xl max-w-xs mx-auto border border-slate-700 space-y-2">
+                <p class="text-sm text-slate-400">Skor Akhir Anda:</p>
+                <p id="final-score" class="text-4xl font-black text-indigo-400">0</p>
+            </div>
+            <button onclick="location.reload()" class="px-6 py-3 bg-slate-700 hover:bg-slate-600 font-semibold rounded-xl transition">Keluar / Ulangi</button>
+        </div>
+
+        <div id="view-admin" class="hidden bg-slate-800 border border-slate-700 p-6 sm:p-8 rounded-3xl shadow-2xl space-y-6">
+            <div class="flex justify-between items-center border-b border-slate-700 pb-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-indigo-400">Dashboard Admin (Guru)</h2>
+                    <p class="text-xs text-slate-400">Kontrol penuh jalannya kuis Bahasa Indonesia SMK</p>
+                </div>
+                <button onclick="logoutAdmin()" class="px-4 py-2 bg-rose-600/20 text-rose-400 border border-rose-500/30 rounded-xl text-sm font-semibold hover:bg-rose-600 hover:text-white transition">Keluar Admin</button>
+            </div>
+
+            <div class="flex flex-wrap gap-4 items-center justify-between bg-slate-900/50 p-4 rounded-2xl border border-slate-700">
+                <div>
+                    <p class="font-semibold text-sm">Status Kuis:</p>
+                    <p id="admin-quiz-status" class="text-xs text-amber-400 font-medium">Belum Dimulai (Di Lobby)</p>
+                </div>
+                <button onclick="startQuizForEveryone()" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 font-bold rounded-xl shadow-lg shadow-emerald-600/30 transition text-sm">
+                    Mulai Kuis Sekarang 🎯
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-3">
+                    <h3 class="font-semibold text-sm text-slate-300">Perangkat / Siswa Terdaftar (<span id="device-count">0</span>)</h3>
+                    <div id="device-list" class="bg-slate-900/80 border border-slate-700 rounded-2xl p-4 max-h-60 overflow-y-auto space-y-2">
+                        <p class="text-xs text-slate-500 text-center py-4">Belum ada perangkat yang terdaftar.</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <h3 class="font-semibold text-sm text-slate-300">Persentase Hasil Siswa</h3>
+                    <div id="admin-stats" class="bg-slate-900/80 border border-slate-700 rounded-2xl p-4 max-h-60 overflow-y-auto space-y-2">
+                        <p class="text-xs text-slate-500 text-center py-4">Data hasil akan muncul setelah kuis berjalan.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <div id="admin-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-slate-800 border border-slate-700 w-full max-w-sm p-6 rounded-3xl shadow-2xl space-y-4">
+            <h3 class="text-xl font-bold">Login Admin</h3>
+            <p class="text-xs text-slate-400">Masukkan kata sandi admin untuk mengakses kontrol kuis.</p>
+            <input type="password" id="admin-password" placeholder="Kata Sandi Rahasia" class="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-xl focus:outline-none focus:border-indigo-500 text-sm">
+            <div class="flex gap-2 justify-end pt-2">
+                <button onclick="closeAdminModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-xl text-sm font-medium transition">Batal</button>
+                <button onclick="verifyAdmin()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-sm font-bold transition">Masuk</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Soal Bahasa Indonesia SMK Kelas 10
+        const questions = [
+            {
+                question: "Laporan hasil observasi memuat informasi yang bersifat...",
+                options: ["A. Faktual dan objektif", "B. Subyektif dan imajinatif", "C. Opini penulis", "D. Rekaan semata"],
+                answer: 0
+            },
+            {
+                question: "Bagian struktur teks eksposisi yang berisi penguatan pendapat adalah...",
+                options: ["A. Tesis", "B. Argumentasi", "C. Penegasan ulang", "D. Abstraksi"],
+                answer: 2
+            },
+            {
+                question: "Kata ganti atau pronomina persona yang sering digunakan dalam teks anekdot adalah...",
+                options: ["A. Ini, itu, sini", "B. Saya, kami, kita", "C. Dia, mereka, -nya", "D. Siapa, mengapa, bagaimana"],
+                answer: 2
+            },
+            {
+                question: "Dalam teks negosiasi, tujuan utama kedua belah pihak adalah mencapai...",
+                options: ["A. Perdebatan sengit", "B. Kesepakatan bersama", "C. Kemenangan sepihak", "D. Perselisihan baru"],
+                answer: 1
+            },
+            {
+                question: "Unsur intrinsik dalam hikayat yang berkaitan dengan pesan moral disebut...",
+                options: ["A. Alur", "B. Tema", "C. Amanat", "D. Penokohan"],
+                answer: 2
+            }
+        ];
+
+        let selectedAvatar = '🦊';
+        let currentStudent = { name: '', avatar: '🦊', score: 0, correctCount: 0, wrongCount: 0 };
+        let currentQuestionIndex = 0;
+        let timerInterval;
+
+        // Inisialisasi LocalStorage untuk sinkronisasi perangkat & admin
+        if (!localStorage.getItem('registered_devices')) {
+            localStorage.setItem('registered_devices', JSON.stringify([]));
+        }
+
+        function selectAvatar(avatar) {
+            selectedAvatar = avatar;
+            document.querySelectorAll('.avatar-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-500');
+                btn.classList.add('border-transparent');
+            });
+            event.currentTarget.classList.remove('border-transparent');
+            event.currentTarget.classList.add('border-indigo-500');
+        }
+
+        function joinQuiz() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            if (!nameInput) {
+                alert('Silakan masukkan nama Anda terlebih dahulu!');
+                return;
+            }
+
+            currentStudent.name = nameInput;
+            currentStudent.avatar = selectedAvatar;
+
+            // Simpan ke daftar perangkat terdaftar di localStorage
+            let devices = JSON.parse(localStorage.getItem('registered_devices')) || [];
+            // Cek apakah sudah ada nama sama, jika belum tambahkan
+            if (!devices.some(d => d.name === currentStudent.name)) {
+                devices.push(currentStudent);
+                localStorage.setItem('registered_devices', JSON.stringify(devices));
+            }
+
+            // Ganti tampilan ke Lobby
+            document.getElementById('view-home').classList.add('hidden');
+            document.getElementById('view-lobby').classList.remove('hidden');
+            document.getElementById('lobby-name-display').innerText = currentStudent.name;
+
+            // Interval pengecekan status kuis dari admin
+            setInterval(checkQuizStatus, 1500);
+        }
+
+        // Cek apakah admin sudah memulai kuis
+        function checkQuizStatus() {
+            const status = localStorage.getItem('quiz_started');
+            if (status === 'true' && document.getElementById('view-lobby').classList.contains('hidden') === false) {
+                startQuizSession();
+            }
+        }
+
+        function startQuizSession() {
+            document.getElementById('view-lobby').classList.add('hidden');
+            document.getElementById('view-quiz').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                finishQuiz();
+                return;
+            }
+
+            const q = questions[currentQuestionIndex];
+            document.getElementById('quiz-progress').innerText = `Pertanyaan ${currentQuestionIndex + 1} dari ${questions.length}`;
+            document.getElementById('question-text').innerText = q.question;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            document.getElementById('feedback-box').classList.add('hidden');
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.innerText = opt;
+                btn.className = "p-4 bg-slate-900 border border-slate-700 hover:border-indigo-500 rounded-2xl text-left font-medium transition hover:bg-slate-700/50";
+                btn.onclick = () => answerQuestion(index, q.answer);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function answerQuestion(selectedIndex, correctIndex) {
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.remove('hidden');
+
+            // Nonaktifkan semua tombol pilihan agar tidak bisa klik ganda
+            const buttons = document.querySelectorAll('#options-container button');
+            buttons.forEach(b => b.disabled = true);
+
+            if (selectedIndex === correctIndex) {
+                currentStudent.correctCount++;
+                currentStudent.score += 20;
+                feedbackBox.className = "p-4 rounded-2xl text-center font-bold text-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+                feedbackBox.innerText = "✨ Benar! Kerja bagus!";
+            } else {
+                currentStudent.wrongCount++;
+                feedbackBox.className = "p-4 rounded-2xl text-center font-bold text-lg bg-rose-500/20 text-rose-400 border border-rose-500/30";
+                feedbackBox.innerText = `❌ Salah! Jawaban yang benar adalah pilihan ${String.fromCharCode(65 + correctIndex)}`;
+            }
+
+            // Update skor siswa ke localStorage untuk statistik admin
+            updateStudentStatsInStorage();
+
+            // Lanjut ke soal berikutnya setelah 2 detik
+            setTimeout(() => {
+                currentQuestionIndex++;
+                loadQuestion();
+            }, 2000);
+        }
+
+        function updateStudentStatsInStorage() {
+            let devices = JSON.parse(localStorage.getItem('registered_devices')) || [];
+            const index = devices.findIndex(d => d.name === currentStudent.name);
+            if (index !== -1) {
+                devices[index] = currentStudent;
+                localStorage.setItem('registered_devices', JSON.stringify(devices));
+            }
+        }
+
+        function finishQuiz() {
+            document.getElementById('view-quiz').classList.add('hidden');
+            document.getElementById('view-result').classList.remove('hidden');
+            document.getElementById('final-score').innerText = currentStudent.score;
+        }
+
+        // --- MANAJEMEN ADMIN ---
+        function openAdminModal() {
+            document.getElementById('admin-modal').classList.remove('hidden');
+            document.getElementById('admin-modal').classList.add('flex');
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+            document.getElementById('admin-modal').classList.remove('flex');
+            document.getElementById('admin-password').value = '';
+        }
+
+        function verifyAdmin() {
+            const pass = document.getElementById('admin-password').value;
+            // Password tersembunyi / hardcoded sederhana untuk demo (contoh: "smkhebat10")
+            if (pass === "smkhebat10") {
+                closeAdminModal();
+                document.getElementById('view-home').classList.add('hidden');
+                document.getElementById('view-admin').classList.remove('hidden');
+                localStorage.setItem('quiz_started', 'false');
+                initAdminDashboard();
+            } else {
+                alert("Kata sandi salah!");
+            }
+        }
+
+        function logoutAdmin() {
+            document.getElementById('view-admin').classList.add('hidden');
+            document.getElementById('view-home').classList.remove('hidden');
+            localStorage.removeItem('quiz_started');
+        }
+
+        let adminInterval;
+        function initAdminDashboard() {
+            updateAdminData();
+            adminInterval = setInterval(updateAdminData, 1000);
+        }
+
+        function updateAdminData() {
+            const devices = JSON.parse(localStorage.getItem('registered_devices')) || [];
+            document.getElementById('device-count').innerText = devices.length;
+
+            const deviceListEl = document.getElementById('device-list');
+            const adminStatsEl = document.getElementById('admin-stats');
+
+            if (devices.length === 0) {
+                deviceListEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Belum ada perangkat yang terdaftar.</p>`;
+                adminStatsEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Data hasil akan muncul setelah kuis berjalan.</p>`;
+                return;
+            }
+
+            deviceListEl.innerHTML = '';
+            adminStatsEl.innerHTML = '';
+
+            devices.forEach(dev => {
+                // Render List Perangkat
+                const item = document.createElement('div');
+                item.className = "flex items-center justify-between bg-slate-800 p-3 rounded-xl border border-slate-700 text-sm";
+                item.innerHTML = `<div class="flex items-center gap-2"><span>${dev.avatar}</span><span class="font-medium">${dev.name}</span></div><span class="text-xs text-emerald-400 font-semibold bg-emerald-500/10 px-2 py-1 rounded-md">Terhubung</span>`;
+                deviceListEl.appendChild(item);
+
+                // Render Statistik Persentase Benar/Salah
+                const totalAnswered = (dev.correctCount || 0) + (dev.wrongCount || 0);
+                const correctPercentage = totalAnswered > 0 ? Math.round((dev.correctCount / totalAnswered) * 100) : 0;
+                
+                const statItem = document.createElement('div');
+                statItem.className = "bg-slate-800 p-3 rounded-xl border border-slate-700 text-sm space-y-2";
+                statItem.innerHTML = `
+                    <div class="flex justify-between font-semibold">
+                        <span>${dev.avatar} ${dev.name}</span>
+                        <span class="text-indigo-400">Skor: ${dev.score || 0}</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-400">
+                        <span>Benar: <b class="text-emerald-400">${dev.correctCount || 0}</b></span>
+                        <span>Salah: <b class="text-rose-400">${dev.wrongCount || 0}</b></span>
+                        <span>Akurat: <b class="text-amber-400">${correctPercentage}%</b></span>
+                    </div>
+                `;
+                adminStatsEl.appendChild(statItem);
+            });
+        }
+
+        function startQuizForEveryone() {
+            localStorage.setItem('quiz_started', 'true');
+            document.getElementById('admin-quiz-status').innerText = "Sedang Berlangsung 🟢";
+            document.getElementById('admin-quiz-status').className = "text-xs text-emerald-400 font-medium";
+            alert("Kuis berhasil dimulai untuk semua perangkat yang terhubung!");
+        }
+    </script>
+</body>
+</html>
